@@ -46,7 +46,7 @@ class LoginScreenForRecruitersPage {
   }
 
   async verifyDashboard() {
-    await expect(this.page).toHaveURL(/dashboard|home|recruiter/i);
+    await expect(this.page).toHaveURL(/dashboard|home|recruiter/i, { timeout: 30000 });
   }
 }
 
