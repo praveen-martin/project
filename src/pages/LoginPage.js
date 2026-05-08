@@ -6,17 +6,7 @@ class LoginPage {
     this.page = page;
   }
 
-  async navigate(url) {
-    await this.page.goto(url, { waitUntil: 'load' });
-    await this.page.waitForLoadState('networkidle');
-  }
-
   async goToSignin() {
-    const loader = this.page.locator('.matx-loader, .spinner, #loading-overlay').first();
-    if (await loader.isVisible()) {
-      await loader.waitFor({ state: 'hidden', timeout: 30000 });
-    }
-
     const currentUrl = this.page.url();
     if (currentUrl.includes('signin') || currentUrl.includes('login')) return;
 
@@ -25,20 +15,19 @@ class LoginPage {
       .or(this.page.getByText('Get Started', { exact: false }))
       .first();
 
-    if (await getStartedBtn.isVisible({ timeout: 5000 })) {
-      await getStartedBtn.scrollIntoViewIfNeeded();
-      await getStartedBtn.click({ force: true });
+    await getStartedBtn.waitFor({ state: 'visible' });
+    await getStartedBtn.scrollIntoViewIfNeeded();
+    await getStartedBtn.click({ force: true });
 
-      const orgBtn = this.page.getByText('Continue as Organization', { exact: false })
-        .or(this.page.getByRole('button', { name: /Organization/i }))
-        .first();
+    const orgBtn = this.page.getByText('Continue as Organization', { exact: false })
+      .or(this.page.getByRole('button', { name: /Continue as Organization/i }))
+      .first();
 
-      if (await orgBtn.isVisible({ timeout: 5000 })) {
-        await orgBtn.scrollIntoViewIfNeeded();
-        await orgBtn.click({ force: true });
-      }
+    if (await orgBtn.isVisible({ timeout: 5000 })) {
+      await orgBtn.scrollIntoViewIfNeeded();
+      await orgBtn.click({ force: true });
     }
-    await this.page.waitForURL(/signin|organization-signup|login/i, { timeout: 15000 });
+    await this.page.waitForURL(/signin|login|organization-signup/i, { timeout: 15000 });
   }
 
   async enterEmail(email) {
@@ -62,7 +51,9 @@ class LoginPage {
   }
 
   async togglePasswordVisibility() {
-    const toggleBtn = this.page.getByRole('button', { name: /Show\/Hide Password/i }).first();
+    const toggleBtn = this.page.getByRole('button', { name: /Show\/Hide Password/i })
+      .or(this.page.locator('.toggle-password-visibility'))
+      .first();
     await toggleBtn.waitFor({ state: 'visible' });
     await toggleBtn.scrollIntoViewIfNeeded();
     await toggleBtn.click({ force: true });
@@ -83,22 +74,17 @@ class LoginPage {
   }
 
   async verifyErrorMessage() {
-    const errorMessage = this.page.locator('text=Incorrect email or password.');
-    await expect(errorMessage).toBeVisible({ timeout: 30000 });
+    const errorMsg = this.page.locator('.error-message');
+    await errorMsg.waitFor({ state: 'visible' });
+    await expect(errorMsg).toHaveText('Incorrect email or password.');
   }
 
   async isLoginButtonEnabled() {
     const btn = this.page.getByRole('button', { name: /Login|Sign in/i })
       .or(this.page.locator('[type="submit"]'))
       .first();
-    await expect(btn).toBeEnabled();
-  }
-
-  async isLoginButtonDisabled() {
-    const btn = this.page.getByRole('button', { name: /Login|Sign in/i })
-      .or(this.page.locator('[type="submit"]'))
-      .first();
-    await expect(btn).toBeDisabled();
+    await btn.waitFor({ state: 'visible' });
+    return await btn.isEnabled();
   }
 }
 

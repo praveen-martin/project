@@ -7,7 +7,7 @@ const LoginPage = require('../pages/LoginPage');
 test('Login Flow for Recruiters', async ({ page }) => {
   const loginPage = new LoginPage(page);
 
-  await loginPage.navigate(process.env.BASE_URL);
+  await page.goto(process.env.BASE_URL + '/session/welcome');
   await loginPage.goToSignin();
 
   await loginPage.enterEmail(process.env.EMAIL);
@@ -23,9 +23,11 @@ test('Login Flow for Recruiters', async ({ page }) => {
 
   await loginPage.enterEmail('');
   await loginPage.enterPassword('');
-  await loginPage.isLoginButtonDisabled();
+  const isEnabled = await loginPage.isLoginButtonEnabled();
+  expect(isEnabled).toBe(false);
 
   await loginPage.enterEmail(process.env.EMAIL);
   await loginPage.enterPassword(process.env.PASSWORD);
-  await loginPage.isLoginButtonEnabled();
+  const isEnabledAfterFill = await loginPage.isLoginButtonEnabled();
+  expect(isEnabledAfterFill).toBe(true);
 });
