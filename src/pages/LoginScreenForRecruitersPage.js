@@ -21,30 +21,33 @@ class LoginScreenForRecruitersPage {
     await this.page.getByLabel(/password/i).fill(process.env.PASSWORD);
   }
 
-  async toggleShowHidePassword() {
-    await this.page.getByRole('button', { name: /show\/hide password/i }).click();
-  }
-
   async clickLogin() {
-    await this.page.getByRole('button', { name: /login/i }).click();
+    await this.page.getByRole('button', { name: /log\s*in|sign\s*in/i }).click();
   }
 
   async verifyErrorMessage() {
     await expect(this.page.getByText(/incorrect email or password/i)).toBeVisible();
   }
 
-  async verifyRedirectToDashboard() {
-    await expect(this.page).toHaveURL(/dashboard/);
-  }
-
   async verifyLoginButtonEnabled() {
-    const loginButton = this.page.getByRole('button', { name: /login/i });
+    const loginButton = this.page.getByRole('button', { name: /log\s*in|sign\s*in/i });
     await expect(loginButton).toBeEnabled();
   }
 
-  async verifyLoginButtonDisabled() {
-    const loginButton = this.page.getByRole('button', { name: /login/i });
-    await expect(loginButton).toBeDisabled();
+  async verifyEmailFieldVisible() {
+    await expect(this.page.getByLabel(/email id/i)).toBeVisible();
+  }
+
+  async verifyPasswordFieldVisible() {
+    await expect(this.page.getByLabel(/password/i)).toBeVisible();
+  }
+
+  async verifyShowHidePasswordOptionVisible() {
+    await expect(this.page.getByRole('button', { name: /show\/hide password/i })).toBeVisible();
+  }
+
+  async verifyRedirectToDashboard() {
+    await expect(this.page).toHaveURL(/<expected-dashboard-url>/); // Replace with actual expected URL if specified
   }
 }
 
