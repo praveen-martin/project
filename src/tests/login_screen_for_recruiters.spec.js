@@ -1,19 +1,26 @@
-// src/tests/loginScreenForRecruiters.spec.js
+// src/tests/loginscreenforrecruiters.spec.js
 require('dotenv').config();
-
 const { test, expect } = require('@playwright/test');
 const LoginScreenForRecruitersPage = require('../pages/LoginScreenForRecruitersPage');
 
-test('Recruiter Login Flow', async ({ page }) => {
-  const loginPage = new LoginScreenForRecruitersPage(page);
+test('Login Screen for Recruiters', async ({ page }) => {
+  const obj = new LoginScreenForRecruitersPage(page);
 
-  await loginPage.navigate(process.env.BASE_URL);
-  await loginPage.goToSignin();
+  await obj.navigate();
 
-  await loginPage.enterEmail(process.env.EMAIL);
-  await loginPage.enterPassword(process.env.PASSWORD);
+  // Verify that the login button is disabled initially
+  await obj.verifyLoginButtonDisabled();
 
-  await loginPage.clickLogin();
+  // Enter invalid credentials and verify error message
+  await obj.enterEmail();
+  await obj.enterPassword();
+  await obj.clickLogin();
+  await obj.verifyErrorMessage();
 
-  await loginPage.verifyDashboard();
+  // Enter valid credentials and verify redirection to dashboard
+  await obj.enterEmail();
+  await obj.enterPassword();
+  await obj.verifyLoginButtonEnabled();
+  await obj.clickLogin();
+  await obj.verifyRedirectToDashboard();
 });
