@@ -1,26 +1,19 @@
+// src/tests/loginScreenForRecruiters.spec.js
 require('dotenv').config();
+
 const { test, expect } = require('@playwright/test');
-const LoginScreenForRecruitersPage = require('../pages/LoginScreenForRecruitersPage.js');
+const LoginScreenForRecruitersPage = require('../pages/LoginScreenForRecruitersPage');
 
-/**
- * Test Spec  : Project — LoginScreenForRecruiters
- * Generated  : 2026-05-08 16:19
- */
-test.describe('Project - LoginScreenForRecruiters Tests', () => {
+test('Recruiter Login Flow', async ({ page }) => {
+  const loginPage = new LoginScreenForRecruitersPage(page);
 
-  test('should load the page successfully', async ({ page }) => {
-    const loginScreenForRecruiters = new LoginScreenForRecruitersPage(page);
-    await loginScreenForRecruiters.navigate(process.env.BASE_URL);
-    await expect(page).not.toHaveURL('about:blank');
-  });
+  await loginPage.navigate(process.env.BASE_URL);
+  await loginPage.goToSignin();
 
-  test('should perform main workflow actions', async ({ page }) => {
-    const loginScreenForRecruiters = new LoginScreenForRecruitersPage(page);
-    await loginScreenForRecruiters.navigate(process.env.BASE_URL);
-    
-    // Workflow call sequence (derived from Excel steps)
-    await loginScreenForRecruiters.step1_1();
-    await loginScreenForRecruiters.step1_2();
-  });
+  await loginPage.enterEmail(process.env.EMAIL);
+  await loginPage.enterPassword(process.env.PASSWORD);
 
+  await loginPage.clickLogin();
+
+  await loginPage.verifyDashboard();
 });

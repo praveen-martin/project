@@ -1,72 +1,52 @@
+// src/pages/LoginScreenForRecruitersPage.js
 const { expect } = require('@playwright/test');
 
-/**
- * Page Object: LoginScreenForRecruitersPage
- * Project    : Project
- * Generated  : 2026-05-08 16:19
- */
 class LoginScreenForRecruitersPage {
   constructor(page) {
     this.page = page;
   }
 
-  /**
-   * Navigate to the given URL and wait for the page to be ready.
-   */
   async navigate(url) {
     await this.page.goto(url);
     await this.page.waitForLoadState('networkidle');
   }
 
-  /**
-   * Resilient Locator Helper: Deterministically probes for elements using multiple strategies.
-   * This replaces fragile .or() chains and ensures higher reliability.
-   */
-  async _getResilientLocator(role, text) {
-    const regex = new RegExp(text, 'i');
-    
-    // Handle 'text' role specially as it's not a valid ARIA role
-    const locators = role === 'text' 
-      ? [
-          this.page.getByText(regex),
-          this.page.locator(`[data-testid*="${text}" i]`),
-          this.page.locator(`text=${text}`)
-        ]
-      : [
-          this.page.getByRole(role, { name: regex }),
-          this.page.getByLabel(regex),
-          this.page.getByPlaceholder(regex),
-          this.page.getByText(regex),
-          this.page.locator(`[data-testid*="${text}" i]`)
-        ];
-    
-    for (const loc of locators) {
-      try {
-        const candidate = loc.first();
-        // Proactive visibility probe (2s)
-        await candidate.waitFor({ state: 'visible', timeout: 2000 });
-        return candidate;
-      } catch (e) { 
-        // continue to next strategy
-      }
+  async goToSignin() {
+    const currentUrl = this.page.url();
+    if (currentUrl.includes('signin') || currentUrl.includes('login')) return;
+
+    const getStartedBtn = this.page.locator('text=Get Started, button:has-text("Get Started"), a:has-text("Get Started")').first();
+    await getStartedBtn.waitFor({ state: 'visible' });
+    await getStartedBtn.click();
+
+    const orgBtn = this.page.locator('text=Continue as Organization, button:has-text("Continue as Organization")').first();
+    if (await orgBtn.isVisible()) {
+      await orgBtn.click();
     }
-    
-    throw new Error(`❌ Resilience Failure: Could not locate element with role "${role}" and text/hint "${text}" after multiple attempts.`);
+    await this.page.waitForURL(/signin|login|organization-signup/i);
   }
 
-  /**
-   * Step: Story Title: Login Screen for Recruiters | Story Description: As a recruiter, I want to log in to the application using 
-   */
-  async step1_1() {
-    // TODO: implement perform
+  async enterEmail(email) {
+    const el = this.page.locator('input[type="email"], input[name="email"], [placeholder*="email" i], #email').first();
+    await el.waitFor({ state: 'visible' });
+    await el.fill(email);
   }
 
-  /**
-   * Step: user  lands on Login page , here user can login to application with valid credentials .
-2. The login screen must have fi
-   */
-  async step1_2() {
-    // TODO: implement perform
+  async enterPassword(password) {
+    const el = this.page.locator('input[type="password"], input[name="password"], [placeholder*="password" i], #password').first();
+    await el.waitFor({ state: 'visible' });
+    await el.fill(password);
+  }
+
+  async clickLogin() {
+    const btn = this.page.locator('button:has-text("Login"), button:has-text("Sign in"), [type="submit"]').first();
+    await btn.waitFor({ state: 'visible' });
+    await btn.click();
+    await this.page.waitForLoadState('networkidle');
+  }
+
+  async verifyDashboard() {
+    await expect(this.page).toHaveURL(/dashboard|home|recruiter/i, { timeout: 30000 });
   }
 }
 
